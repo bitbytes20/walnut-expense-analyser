@@ -83,25 +83,34 @@ describe('handleGlobalShortcut', () => {
       expect(actions.setWorkspaceScreen).toHaveBeenCalledWith('categories-rules')
     })
 
-    it('Ctrl+6 calls setWorkspaceScreen("audit")', () => {
+    it('Ctrl+6 calls setWorkspaceScreen("budget")', () => {
       const actions = makeActions()
       const event = makeEvent('6', { ctrlKey: true })
+      const result = handleGlobalShortcut(event, actions)
+      expect(result).toBe(true)
+      expect(actions.setWorkspaceScreen).toHaveBeenCalledWith('budget')
+    })
+
+    it('Ctrl+7 calls setWorkspaceScreen("audit")', () => {
+      const actions = makeActions()
+      const event = makeEvent('7', { ctrlKey: true })
       const result = handleGlobalShortcut(event, actions)
       expect(result).toBe(true)
       expect(actions.setWorkspaceScreen).toHaveBeenCalledWith('audit')
     })
 
-    it('Ctrl+7 calls setWorkspaceScreen("settings")', () => {
+    it('Ctrl+8 calls setWorkspaceScreen("settings")', () => {
       const actions = makeActions()
-      const event = makeEvent('7', { ctrlKey: true })
+      const event = makeEvent('8', { ctrlKey: true })
       const result = handleGlobalShortcut(event, actions)
       expect(result).toBe(true)
       expect(actions.setWorkspaceScreen).toHaveBeenCalledWith('settings')
+      expect(actions.lockApp).not.toHaveBeenCalled()
     })
 
-    it('Ctrl+8 calls lockApp', () => {
+    it('Ctrl+9 calls lockApp', () => {
       const actions = makeActions()
-      const event = makeEvent('8', { ctrlKey: true })
+      const event = makeEvent('9', { ctrlKey: true })
       const result = handleGlobalShortcut(event, actions)
       expect(result).toBe(true)
       expect(actions.lockApp).toHaveBeenCalled()
