@@ -11,6 +11,7 @@ import { registerSecurityIpc } from './ipc/security'
 import { registerDiagnosticsIpc } from './ipc/diagnostics'
 import { registerSettingsIpc } from './ipc/settings'
 import { registerBackupIpc } from './ipc/backup'
+import { registerBudgetIpc } from './ipc/budget'
 import { SessionLockManager } from './security/session-lock'
 
 process.env.DIST_ELECTRON = join(__dirname, '..')
@@ -48,6 +49,7 @@ const createWindow = async () => {
   registerDiagnosticsIpc()
   registerSettingsIpc()
   registerBackupIpc()
+  registerBudgetIpc()
   sessionLock.registerWindow(mainWindow)
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {

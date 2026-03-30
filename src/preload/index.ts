@@ -66,7 +66,13 @@ const walnutApi: WalnutApi = {
   listFilterPresets: () => ipcRenderer.invoke('filter-presets:list'),
   saveFilterPreset: (input) => ipcRenderer.invoke('filter-presets:save', input),
   renameFilterPreset: (input) => ipcRenderer.invoke('filter-presets:rename', input),
-  deleteFilterPreset: (input) => ipcRenderer.invoke('filter-presets:delete', input)
+  deleteFilterPreset: (input) => ipcRenderer.invoke('filter-presets:delete', input),
+  listBudgets: (input: { year: number; month: number }) => ipcRenderer.invoke('budget:list', input),
+  setBudget: (input) => ipcRenderer.invoke('budget:set', input),
+  setAllMonthsBudget: (input) => ipcRenderer.invoke('budget:set-all-months', input),
+  clearBudget: (input) => ipcRenderer.invoke('budget:clear', input),
+  toggleRollover: (input) => ipcRenderer.invoke('budget:toggle-rollover', input),
+  getBudgetHealthSummary: (input: { year: number; month: number }) => ipcRenderer.invoke('budget:get-health-summary', input)
 }
 
 contextBridge.exposeInMainWorld('walnut', walnutApi)

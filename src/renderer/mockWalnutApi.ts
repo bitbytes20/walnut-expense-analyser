@@ -1,7 +1,20 @@
 import type {
+  BudgetHealthSummary,
+  BudgetRow,
+  ClearBudgetInput,
+  SetAllMonthsBudgetInput,
+  SetBudgetInput,
+  ToggleRolloverInput
+} from '../shared/contracts/budget'
+import type {
+  AppConfig,
   AppShellState,
+  BackupResult,
+  ChangePinInput,
+  ClearTransactionsResult,
   CompleteOnboardingInput,
   DeviceProfileSummary,
+  RestoreResult,
   SaveOnboardingProgressInput,
   WalnutApi
 } from '../shared/contracts/app-state'
@@ -2007,5 +2020,51 @@ export const createMockWalnutApi = (): MockWalnutApi => ({
   },
   async importRulesCommit(_input: { entries: RuleExportEntry[]; resolutions: Array<{ name: string; action: 'keep' | 'replace' | 'skip' }> }): Promise<CategorizationRuleSummary[]> {
     return []
+  },
+  async getAppConfig(): Promise<AppConfig> {
+    return { theme: 'system', idleLockTimeoutMs: 0, featureFlags: { aiSummaries: false } }
+  },
+  async setAppConfig(_input: Partial<AppConfig>): Promise<AppConfig> {
+    return { theme: 'system', idleLockTimeoutMs: 0, featureFlags: { aiSummaries: false } }
+  },
+  async changePin(_input: ChangePinInput): Promise<{ ok: boolean; error?: string }> {
+    return { ok: true }
+  },
+  async exportBackup(_pin: string): Promise<BackupResult> {
+    return { ok: false, error: 'mock' }
+  },
+  async importBackup(_pin: string): Promise<RestoreResult> {
+    return { ok: false, error: 'mock' }
+  },
+  async clearTransactions(): Promise<ClearTransactionsResult> {
+    return { deletedCount: 0 }
+  },
+  async fullReset(): Promise<AppShellState> {
+    return this.loadAppState()
+  },
+  async listBudgets(_input: { year: number; month: number }): Promise<BudgetRow[]> {
+    return []
+  },
+  async setBudget(_input: SetBudgetInput): Promise<BudgetRow[]> {
+    return []
+  },
+  async setAllMonthsBudget(_input: SetAllMonthsBudgetInput): Promise<BudgetRow[]> {
+    return []
+  },
+  async clearBudget(_input: ClearBudgetInput): Promise<BudgetRow[]> {
+    return []
+  },
+  async toggleRollover(_input: ToggleRolloverInput): Promise<BudgetRow[]> {
+    return []
+  },
+  async getBudgetHealthSummary(_input: { year: number; month: number }): Promise<BudgetHealthSummary> {
+    return {
+      year: new Date().getFullYear(),
+      month: new Date().getMonth() + 1,
+      totalBudgetedMinor: 0,
+      totalSpentMinor: 0,
+      overBudgetCount: 0,
+      overBudgetCategories: [],
+    }
   }
 })

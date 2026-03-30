@@ -70,6 +70,14 @@ import type {
   DashboardSnapshot,
   DashboardSnapshotQuery
 } from './dashboard'
+import type {
+  BudgetHealthSummary,
+  BudgetRow,
+  ClearBudgetInput,
+  SetAllMonthsBudgetInput,
+  SetBudgetInput,
+  ToggleRolloverInput
+} from './budget'
 
 export type AppView = 'onboarding' | 'locked' | 'dashboard'
 
@@ -249,4 +257,10 @@ export interface WalnutApi {
   saveFilterPreset: (input: SaveFilterPresetInput) => Promise<FilterPreset[]>
   renameFilterPreset: (input: RenameFilterPresetInput) => Promise<FilterPreset[]>
   deleteFilterPreset: (input: DeleteFilterPresetInput) => Promise<FilterPreset[]>
+  listBudgets: (input: { year: number; month: number }) => Promise<BudgetRow[]>
+  setBudget: (input: SetBudgetInput) => Promise<BudgetRow[]>
+  setAllMonthsBudget: (input: SetAllMonthsBudgetInput) => Promise<BudgetRow[]>
+  clearBudget: (input: ClearBudgetInput) => Promise<BudgetRow[]>
+  toggleRollover: (input: ToggleRolloverInput) => Promise<BudgetRow[]>
+  getBudgetHealthSummary: (input: { year: number; month: number }) => Promise<BudgetHealthSummary>
 }
