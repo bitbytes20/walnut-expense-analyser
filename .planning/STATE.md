@@ -3,13 +3,13 @@ gsd_state_version: 1.0
 milestone: v2.0
 milestone_name: "Release 2: Core"
 status: executing
-last_updated: "2026-03-30T11:26:56.585Z"
+last_updated: "2026-03-30T17:10:50.595Z"
 last_activity: 2026-03-30
 progress:
-  total_phases: 10
+  total_phases: 11
   completed_phases: 10
-  total_plans: 40
-  completed_plans: 40
+  total_plans: 45
+  completed_plans: 41
 ---
 
 # State: Walnut Expense Analyser
@@ -29,8 +29,8 @@ See: `.planning/PROJECT.md` (updated 2026-03-29)
 
 ## Current Position
 
-Phase: 10
-Plan: Not started
+Phase: 11 (budgeting-foundations) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
 Last activity: 2026-03-30
 =======
@@ -168,9 +168,17 @@ Progress: [░░░░░░] 0/6 phases complete
 - Over-budget indicator: Dashboard "Budget Health" card only (count + category list + link to Budget screen); no sidebar badge, no category badges elsewhere
 - Summary card at top of Budget screen: total budgeted, total spent, over-budget count for selected month
 
+## Phase 11 Decisions
+
+- INSERT OR REPLACE with COALESCE sub-selects preserves rollover_enabled and created_at on budget upsert
+- computeRollover uses subMonths (date-fns) for one-month look-back; returns 0 if no prior budget exists
+- listBudgets alphabetical sort order (c.name ASC)
+- getBudgetHealthSummary uses effectiveAmountMinor (not raw amountMinor) to detect over-budget when rollover is enabled
+- mockWalnutApi pre-existing missing stubs (getAppConfig, setAppConfig, changePin, exportBackup, importBackup, clearTransactions, fullReset) auto-fixed
+
 ## Immediate Next Action
 
-Phase 11 planned. 5 plans across 5 waves (Wave 0–4). Ready for execution.
+Phase 11 Plan 02 complete. Budget data layer operational. Ready for Plan 03 (BudgetScreen UI shell).
 
 ---
-*Last updated: 2026-03-30 after Phase 11 planning*
+*Last updated: 2026-03-30 after Phase 11 Plan 02 execution*

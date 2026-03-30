@@ -35,11 +35,11 @@ Requirements for milestone v2.0 — Release 2: Core. Builds on the v1.0 trusted 
 
 ### Budgeting Foundations
 
-- [ ] **BUDGET-01**: User can set a monthly spend target per category
-- [ ] **BUDGET-02**: User can apply the same budget amount to all 12 months for a category in one step
-- [ ] **BUDGET-03**: User can view a budget vs actual comparison per category per month, with color-coded remaining (green/amber/red) and a summary card showing total budgeted, total spent, and over-budget count
-- [ ] **BUDGET-04**: User sees an in-app over-budget indicator on any category that has exceeded its monthly spend target
-- [ ] **BUDGET-05**: User can opt a category into rollover so unspent or overspent amounts carry forward into the next month's budget
+- [x] **BUDGET-01**: User can set a monthly spend target per category
+- [x] **BUDGET-02**: User can apply the same budget amount to all 12 months for a category in one step
+- [x] **BUDGET-03**: User can view a budget vs actual comparison per category per month, with color-coded remaining (green/amber/red) and a summary card showing total budgeted, total spent, and over-budget count
+- [x] **BUDGET-04**: User sees an in-app over-budget indicator on any category that has exceeded its monthly spend target
+- [x] **BUDGET-05**: User can opt a category into rollover so unspent or overspent amounts carry forward into the next month's budget
 
 ### AI Insights
 
@@ -141,11 +141,11 @@ Explicitly excluded with rationale.
 | RULES-09 | Phase 10 | Complete |
 | RULES-10 | Phase 10 | Complete |
 | RULES-11 | Phase 10 | Pending |
-| BUDGET-01 | Phase 11 | Pending |
-| BUDGET-02 | Phase 11 | Pending |
-| BUDGET-03 | Phase 11 | Pending |
-| BUDGET-04 | Phase 11 | Pending |
-| BUDGET-05 | Phase 11 | Pending |
+| BUDGET-01 | Phase 11 | Complete |
+| BUDGET-02 | Phase 11 | Complete |
+| BUDGET-03 | Phase 11 | Complete |
+| BUDGET-04 | Phase 11 | Complete |
+| BUDGET-05 | Phase 11 | Complete |
 | AI-01 | Phase 12 | Pending |
 | AI-02 | Phase 12 | Pending |
 | AI-03 | Phase 12 | Pending |

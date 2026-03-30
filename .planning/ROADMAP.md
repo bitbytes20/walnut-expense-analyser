@@ -94,10 +94,10 @@ Plans:
   2. User can view a budget vs actual comparison per category for any month, with color-coded remaining amounts (green/amber/red) and a summary card showing total budgeted, total spent, and over-budget count
   3. Any category that has exceeded its monthly target shows a visible over-budget indicator in the app without the user navigating to the budget screen
   4. User can opt a category into rollover so unspent or overspent amounts carry forward automatically into the next month
-**Plans:** 5 plans
+**Plans:** 1/5 plans executed
 Plans:
 - [ ] 11-01-PLAN.md — Wave 0 test scaffolds for budget repository, budget screen, and keyboard shortcuts
-- [ ] 11-02-PLAN.md — Budget contracts, schema, repository CRUD + rollover, IPC handlers, preload bridge
+- [x] 11-02-PLAN.md — Budget contracts, schema, repository CRUD + rollover, IPC handlers, preload bridge
 - [ ] 11-03-PLAN.md — Budget UI components: BudgetScreen, BudgetSummaryCard, BudgetTable, BudgetRow, BudgetHealthCard
 - [ ] 11-04-PLAN.md — App shell integration: Budget nav item, WorkspaceScreen, shortcuts, Dashboard health card
 - [ ] 11-05-PLAN.md — Human verification of complete Budget Foundations feature
@@ -155,7 +155,7 @@ Plans:
 | 8. Settings and Release Hardening | v1.0 | 4/4 | Complete | 2026-03-29 |
 | 9. Workflow Polish | v2.0 | 5/5 | Complete | 2026-03-30 |
 | 10. Rule System Expansion | v2.0 | 5/5 | Complete | 2026-03-30 |
-| 11. Budgeting Foundations | v2.0 | 0/5 | Planned | -- |
+| 11. Budgeting Foundations | v2.0 | 1/5 | In Progress|  |
 | 12. AI Insights | v2.0 | TBD | Not started | -- |
 | 13. Family Members | v2.0 | TBD | Not started | -- |
 | 14. WanderLog | v2.0 | TBD | Not started | -- |
