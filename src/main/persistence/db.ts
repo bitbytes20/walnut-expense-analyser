@@ -10,7 +10,8 @@ import {
   startOfMonth,
   startOfWeek,
   startOfYear,
-  subDays
+  subDays,
+  subMonths
 } from 'date-fns'
 import { drizzle } from 'drizzle-orm/better-sqlite3'
 import { app } from 'electron'
@@ -102,6 +103,14 @@ import type {
   UpdateTransactionInput,
   UpdateTransactionResult
 } from '../../shared/contracts/transactions'
+import type {
+  BudgetHealthSummary,
+  BudgetRow,
+  ClearBudgetInput,
+  SetAllMonthsBudgetInput,
+  SetBudgetInput,
+  ToggleRolloverInput
+} from '../../shared/contracts/budget'
 
 const DASHBOARD_STATE = {
   heading: 'Ready for your first import',
@@ -609,6 +618,19 @@ export class WalnutRepository {
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS category_budgets (
+        id TEXT PRIMARY KEY,
+        category_id TEXT NOT NULL,
+        year INTEGER NOT NULL,
+        month INTEGER NOT NULL,
+        amount_minor INTEGER NOT NULL,
+        rollover_enabled INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        UNIQUE(category_id, year, month)
+      );
+      CREATE INDEX IF NOT EXISTS idx_category_budgets_category_month
+        ON category_budgets(category_id, year, month);
     `)
 
     this.ensureColumn('imported_transactions', 'tags_json', 'TEXT')
@@ -4406,6 +4428,245 @@ export class WalnutRepository {
     }
 
     return { deletedCount }
+  }
+
+  // ─── Budget repository methods ────────────────────────────────────────────
+
+  setBudget(input: SetBudgetInput): BudgetRow[] {
+    const stamp = nowIso()
+    this.sqlite
+      .prepare(
+        `INSERT OR REPLACE INTO category_budgets (id, category_id, year, month, amount_minor, rollover_enabled, created_at, updated_at)
+         VALUES (
+           COALESCE((SELECT id FROM category_budgets WHERE category_id = ? AND year = ? AND month = ?), ?),
+           ?, ?, ?, ?, COALESCE((SELECT rollover_enabled FROM category_budgets WHERE category_id = ? AND year = ? AND month = ?), 0),
+           COALESCE((SELECT created_at FROM category_budgets WHERE category_id = ? AND year = ? AND month = ?), ?),
+           ?
+         )`
+      )
+      .run(
+        input.categoryId, input.year, input.month,
+        crypto.randomUUID(),
+        input.categoryId, input.year, input.month, input.amountMinor,
+        input.categoryId, input.year, input.month,
+        input.categoryId, input.year, input.month, stamp,
+        stamp
+      )
+    this.sqlite
+      .prepare(
+        'INSERT INTO audit_events (id, timestamp_iso, category, event_type, entity_id, metadata) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .run(
+        crypto.randomUUID(),
+        stamp,
+        'budget',
+        'budget.set',
+        input.categoryId,
+        JSON.stringify({ year: input.year, month: input.month, amountMinor: input.amountMinor })
+      )
+    return this.listBudgets(input.year, input.month)
+  }
+
+  setAllMonthsBudget(input: SetAllMonthsBudgetInput): void {
+    const stamp = nowIso()
+    const upsert = this.sqlite.prepare(
+      `INSERT OR REPLACE INTO category_budgets (id, category_id, year, month, amount_minor, rollover_enabled, created_at, updated_at)
+       VALUES (
+         COALESCE((SELECT id FROM category_budgets WHERE category_id = ? AND year = ? AND month = ?), ?),
+         ?, ?, ?, ?, COALESCE((SELECT rollover_enabled FROM category_budgets WHERE category_id = ? AND year = ? AND month = ?), 0),
+         COALESCE((SELECT created_at FROM category_budgets WHERE category_id = ? AND year = ? AND month = ?), ?),
+         ?
+       )`
+    )
+    const insertAll = this.sqlite.transaction(() => {
+      for (let month = 1; month <= 12; month++) {
+        upsert.run(
+          input.categoryId, input.year, month,
+          crypto.randomUUID(),
+          input.categoryId, input.year, month, input.amountMinor,
+          input.categoryId, input.year, month,
+          input.categoryId, input.year, month, stamp,
+          stamp
+        )
+      }
+    })
+    insertAll()
+    this.sqlite
+      .prepare(
+        'INSERT INTO audit_events (id, timestamp_iso, category, event_type, entity_id, metadata) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .run(
+        crypto.randomUUID(),
+        stamp,
+        'budget',
+        'budget.set-all-months',
+        input.categoryId,
+        JSON.stringify({ year: input.year, amountMinor: input.amountMinor })
+      )
+  }
+
+  private computeRollover(categoryId: string, year: number, month: number): number {
+    const priorDate = subMonths(new Date(year, month - 1, 1), 1)
+    const priorYear = priorDate.getFullYear()
+    const priorMonth = priorDate.getMonth() + 1
+
+    const priorBudgetRow = this.sqlite
+      .prepare('SELECT amount_minor FROM category_budgets WHERE category_id = ? AND year = ? AND month = ?')
+      .get(categoryId, priorYear, priorMonth) as { amount_minor: number } | undefined
+
+    if (!priorBudgetRow) {
+      return 0
+    }
+
+    const priorBudget = priorBudgetRow.amount_minor
+    const priorMonthStart = format(new Date(priorYear, priorMonth - 1, 1), 'yyyy-MM-dd')
+    const priorMonthEnd = format(new Date(priorYear, priorMonth, 0), 'yyyy-MM-dd')
+
+    const priorActualRow = this.sqlite
+      .prepare(
+        `SELECT COALESCE(SUM(debit_amount_minor), 0) AS total
+         FROM imported_transactions
+         WHERE category_id = ?
+           AND transaction_date_sortable >= ?
+           AND transaction_date_sortable <= ?`
+      )
+      .get(categoryId, priorMonthStart, priorMonthEnd) as { total: number }
+
+    const priorActual = priorActualRow?.total ?? 0
+    return priorBudget - priorActual
+  }
+
+  listBudgets(year: number, month: number): BudgetRow[] {
+    const monthStart = format(new Date(year, month - 1, 1), 'yyyy-MM-dd')
+    const monthEnd = format(new Date(year, month, 0), 'yyyy-MM-dd')
+
+    const rows = this.sqlite
+      .prepare(
+        `SELECT
+           c.id AS categoryId,
+           c.name AS categoryName,
+           c.is_income_category AS isIncomeCategory,
+           cb.id AS budgetId,
+           cb.amount_minor AS amountMinor,
+           cb.rollover_enabled AS rolloverEnabled,
+           COALESCE(t_agg.actual_minor, 0) AS actualMinor
+         FROM categories c
+         LEFT JOIN category_budgets cb
+           ON cb.category_id = c.id AND cb.year = ? AND cb.month = ?
+         LEFT JOIN (
+           SELECT category_id, SUM(debit_amount_minor) AS actual_minor
+           FROM imported_transactions
+           WHERE transaction_date_sortable >= ? AND transaction_date_sortable <= ?
+           GROUP BY category_id
+         ) t_agg ON t_agg.category_id = c.id
+         WHERE c.is_archived = 0
+         ORDER BY c.name ASC`
+      )
+      .all(year, month, monthStart, monthEnd) as Array<{
+        categoryId: string
+        categoryName: string
+        isIncomeCategory: number
+        budgetId: string | null
+        amountMinor: number | null
+        rolloverEnabled: number
+        actualMinor: number
+      }>
+
+    return rows.map((row): BudgetRow => {
+      const isIncomeCategory = row.isIncomeCategory === 1
+      const amountMinor = row.amountMinor ?? null
+      const rolloverEnabled = row.rolloverEnabled === 1
+
+      let effectiveAmountMinor: number | null = null
+      let rolloverMinor: number | null = null
+
+      if (amountMinor !== null) {
+        if (rolloverEnabled) {
+          rolloverMinor = this.computeRollover(row.categoryId, year, month)
+          effectiveAmountMinor = amountMinor + rolloverMinor
+        } else {
+          effectiveAmountMinor = amountMinor
+        }
+      }
+
+      return {
+        id: row.budgetId,
+        categoryId: row.categoryId,
+        categoryName: row.categoryName,
+        isIncomeCategory,
+        year,
+        month,
+        amountMinor,
+        rolloverEnabled,
+        actualMinor: row.actualMinor,
+        effectiveAmountMinor,
+        rolloverMinor
+      }
+    })
+  }
+
+  getBudgetHealthSummary(year: number, month: number): BudgetHealthSummary {
+    const budgetRows = this.listBudgets(year, month)
+    const budgeted = budgetRows.filter((r) => r.amountMinor !== null)
+
+    const totalBudgetedMinor = budgeted.reduce((sum, r) => sum + (r.effectiveAmountMinor ?? r.amountMinor ?? 0), 0)
+    const totalSpentMinor = budgeted.reduce((sum, r) => sum + r.actualMinor, 0)
+
+    const overBudget = budgeted.filter((r) => {
+      const effective = r.effectiveAmountMinor ?? r.amountMinor ?? 0
+      return r.actualMinor > effective
+    })
+
+    const overBudgetCategories = overBudget.map((r) => ({
+      categoryId: r.categoryId,
+      categoryName: r.categoryName,
+      deficitMinor: r.actualMinor - (r.effectiveAmountMinor ?? r.amountMinor ?? 0)
+    }))
+
+    return {
+      year,
+      month,
+      totalBudgetedMinor,
+      totalSpentMinor,
+      overBudgetCount: overBudget.length,
+      overBudgetCategories
+    }
+  }
+
+  clearBudget(input: ClearBudgetInput): BudgetRow[] {
+    const stamp = nowIso()
+    if (input.month !== undefined) {
+      this.sqlite
+        .prepare('DELETE FROM category_budgets WHERE category_id = ? AND year = ? AND month = ?')
+        .run(input.categoryId, input.year, input.month)
+    } else {
+      this.sqlite
+        .prepare('DELETE FROM category_budgets WHERE category_id = ? AND year = ?')
+        .run(input.categoryId, input.year)
+    }
+    this.sqlite
+      .prepare(
+        'INSERT INTO audit_events (id, timestamp_iso, category, event_type, entity_id, metadata) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .run(
+        crypto.randomUUID(),
+        stamp,
+        'budget',
+        'budget.clear',
+        input.categoryId,
+        JSON.stringify({ year: input.year, month: input.month ?? null })
+      )
+    return this.listBudgets(input.year, input.month ?? 1)
+  }
+
+  toggleRollover(input: ToggleRolloverInput): BudgetRow[] {
+    const stamp = nowIso()
+    this.sqlite
+      .prepare(
+        'UPDATE category_budgets SET rollover_enabled = ?, updated_at = ? WHERE category_id = ? AND year = ? AND month = ?'
+      )
+      .run(input.rolloverEnabled ? 1 : 0, stamp, input.categoryId, input.year, input.month)
+    return this.listBudgets(input.year, input.month)
   }
 
   fullAppReset(): AppShellState {
