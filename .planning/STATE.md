@@ -23,7 +23,7 @@ progress:
 See: `.planning/PROJECT.md` (updated 2026-03-29)
 
 **Core value:** A household owner can reliably import local bank statements and quickly understand where the money goes without giving up privacy or trust in the numbers.
-**Current focus:** Phase 10 — rule-system-expansion
+**Current focus:** Phase 11 — budgeting-foundations
 
 **Active implementation branch:** `release/1.1.0`
 
@@ -157,9 +157,20 @@ Progress: [░░░░░░] 0/6 phases complete
 - CategoryPane uses RowAction union type for per-row inline states (rename/merge-pick/merge-preview/archive-confirm)
 - LIKE-based rule scanning for mergeCategoryPreview: action_json LIKE '%categoryId:X%' to count affected rules
 
+## Phase 11 Decisions
+
+- Budget screen is a new top-level sidebar nav item at Ctrl+6; Audit→Ctrl+7, Settings→Ctrl+8, Lock→Ctrl+9
+- Budget table: Category | Budget | Actual | Left columns; all categories shown (including income/system); unbudgeted rows show —
+- Month navigation: ‹ March 2026 › back/forward arrows, defaults to current month
+- Inline edit per row; on Enter → popover: "Apply to All 12 months / Just this month"
+- Row overflow `[...]` menu: Rollover ON/OFF toggle, Set all months, Clear budget; rollover icon ↪ shows in row when enabled
+- Rollover display: Budget column shows effective amount (base + rollover) with ↪ icon; hover tooltip shows breakdown
+- Over-budget indicator: Dashboard "Budget Health" card only (count + category list + link to Budget screen); no sidebar badge, no category badges elsewhere
+- Summary card at top of Budget screen: total budgeted, total spent, over-budget count for selected month
+
 ## Immediate Next Action
 
-Phase 10 Plan 03 complete. Category rename propagation, merge preview with atomic rule target update, archive/restore with picker exclusion all implemented. Ready for Plan 04 (drag reorder for rules).
+Phase 11 planned. 5 plans across 5 waves (Wave 0–4). Ready for execution.
 
 ---
-*Last updated: 2026-03-30 after Phase 10 Plan 03 completion*
+*Last updated: 2026-03-30 after Phase 11 planning*
