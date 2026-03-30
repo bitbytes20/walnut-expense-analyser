@@ -56,9 +56,9 @@ Future-facing expansion once the local foundation and core workflows are stable.
 | 8. Settings and Release Hardening | v1.0 | 4/4 | Complete | 2026-03-29 |
 | 9. Workflow Polish | v2.0 | TBD | Not started | — |
 | 10. Rule System Expansion | v2.0 | TBD | Not started | — |
-| 11. Budgeting Foundations | v2.0 | TBD | Not started | — |
+| 11. Budgeting Foundations | v2.0 | 1/5 | In progress | — |
 | 12. AI Summaries | v3.0 | TBD | Not started | — |
 | 13. Expansion Architecture | v3.0 | TBD | Not started | — |
 
 ---
-*Last updated: 2026-03-29 after v1.0 milestone completion*
+*Last updated: 2026-03-30 after Phase 11 Plan 01 execution (Wave 0 test scaffolding)*

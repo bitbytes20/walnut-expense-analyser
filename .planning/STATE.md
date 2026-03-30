@@ -1,14 +1,14 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: v1.0 milestone complete
-last_updated: "2026-03-29T17:04:33.700Z"
+milestone: v2.0
+milestone_name: "Release 2: Core"
+status: phase 11 in progress
+last_updated: "2026-03-30T22:27:00.000Z"
 progress:
-  total_phases: 8
+  total_phases: 9
   completed_phases: 8
-  total_plans: 30
-  completed_plans: 30
+  total_plans: 35
+  completed_plans: 1
 ---
 
 # State: Walnut Expense Analyser
@@ -29,8 +29,8 @@ See: `.planning/PROJECT.md` (updated 2026-03-27)
 
 ## Current Position
 
-Phase: 08
-Plan: Not started
+Phase: 11
+Plan: 01 complete
 
 - Repo now includes the initial desktop shell, onboarding flow, lock screen, and the full Phase 2 statement import pipeline.
 - The current branch also includes responsive shell updates, multi-profile lock-screen selection, import-workspace cleanup, and ledger polish on top of the Phase 4 transaction workspace.
@@ -107,9 +107,14 @@ Plan: Not started
 - handleGlobalShortcut exported as pure function for testability; GlobalShortcutActions interface uses WorkspaceScreen union type for TypeScript correctness
 - setImportAreaScreen in GlobalShortcutActions uses '{ type: workspace | history }' narrowing to satisfy Dispatch<SetStateAction<ImportAreaScreen>> constraint
 
+## Phase 11 Decisions
+
+- Wave 0 stubs use it.todo() so vitest counts them as pending giving a clean baseline before production code exists
+- Keyboard shortcut tests intentionally fail until Plan 04 updates App.tsx handleGlobalShortcut (TDD wave pattern)
+
 ## Immediate Next Action
 
-Phase 8 complete. All 4 plans executed and verified. Release 1.0.0 hardening is done. Ready for final integration testing and release.
+Phase 11 Plan 01 complete. Test scaffolding (Wave 0) done. Ready for Plan 02 — budget schema migration and repository implementation.
 
 ---
-*Last updated: 2026-03-29 after Phase 8 Plan 04 human verification approved*
+*Last updated: 2026-03-30 after Phase 11 Plan 01 execution*
