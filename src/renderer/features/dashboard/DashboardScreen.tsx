@@ -24,10 +24,12 @@ import {
 } from 'recharts'
 import type { DashboardPreferences, DashboardRecurringDetail, DashboardSnapshot, DashboardSnapshotQuery } from '../../../shared/contracts/dashboard'
 import type { TransactionLedgerQuery } from '../../../shared/contracts/transactions'
+import { BudgetHealthCard } from '../budget/BudgetHealthCard'
 
 interface DashboardScreenProps {
   onImport: () => void
   onOpenLedger: (query: TransactionLedgerQuery) => void
+  onNavigateToBudget: () => void
 }
 
 const presetOptions = [
@@ -73,7 +75,7 @@ const snapshotHasData = (snapshot?: DashboardSnapshot) =>
   Boolean(snapshot) &&
   (snapshot.summaryCards.some((card) => card.totalMinor !== 0) || snapshot.recentTransactions.length > 0 || snapshot.spendTrend.length > 0)
 
-export const DashboardScreen = ({ onImport, onOpenLedger }: DashboardScreenProps) => {
+export const DashboardScreen = ({ onImport, onOpenLedger, onNavigateToBudget }: DashboardScreenProps) => {
   const supportsDashboardApi =
     typeof window.walnut.getDashboardPreferences === 'function' &&
     typeof window.walnut.getDashboardSnapshot === 'function' &&
@@ -534,6 +536,8 @@ export const DashboardScreen = ({ onImport, onOpenLedger }: DashboardScreenProps
           </div>
         </article>
       </section>
+
+      <BudgetHealthCard onNavigateToBudget={onNavigateToBudget} />
 
       {recurringDetail ? (
         <div style={styles.recurringOverlay}>

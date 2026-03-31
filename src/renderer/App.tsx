@@ -1,4 +1,4 @@
-import { FileSpreadsheet, History, LayoutDashboard, LockKeyhole, Rows3, Settings, ShieldCheck, Tags } from 'lucide-react'
+import { FileSpreadsheet, History, LayoutDashboard, LockKeyhole, PiggyBank, Rows3, Settings, ShieldCheck, Tags } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { AppShellState } from '../shared/contracts/app-state'
 import type { TransactionLedgerQuery, TransactionRuleSuggestion } from '../shared/contracts/transactions'
@@ -14,9 +14,10 @@ import { OnboardingFlow } from './features/onboarding/OnboardingFlow'
 import { AppShell } from './features/app-shell/AppShell'
 import { SettingsScreen } from './features/settings/SettingsScreen'
 import { TransactionsScreen } from './features/transactions/TransactionsScreen'
+import { BudgetScreen } from './features/budget/BudgetScreen'
 import { createMockWalnutApi } from './mockWalnutApi'
 
-type WorkspaceScreen = 'home' | 'imports' | 'transactions' | 'categories-rules' | 'audit' | 'settings'
+type WorkspaceScreen = 'home' | 'imports' | 'transactions' | 'categories-rules' | 'budget' | 'audit' | 'settings'
 
 export interface GlobalShortcutActions {
   setWorkspaceScreen: (screen: WorkspaceScreen) => void
@@ -42,9 +43,10 @@ export function handleGlobalShortcut(event: KeyboardEvent, actions: GlobalShortc
     case '3': event.preventDefault(); actions.setWorkspaceScreen('transactions'); return true
     case '4': event.preventDefault(); actions.setWorkspaceScreen('imports'); actions.setImportAreaScreen({ type: 'history' }); return true
     case '5': event.preventDefault(); actions.setWorkspaceScreen('categories-rules'); return true
-    case '6': event.preventDefault(); actions.setWorkspaceScreen('audit'); return true
-    case '7': event.preventDefault(); actions.setWorkspaceScreen('settings'); return true
-    case '8': event.preventDefault(); actions.lockApp(); return true
+    case '6': event.preventDefault(); actions.setWorkspaceScreen('budget'); return true
+    case '7': event.preventDefault(); actions.setWorkspaceScreen('audit'); return true
+    case '8': event.preventDefault(); actions.setWorkspaceScreen('settings'); return true
+    case '9': event.preventDefault(); actions.lockApp(); return true
     default: return false
   }
 }
@@ -162,12 +164,24 @@ export const App = () => {
         >
           <Tags size={18} />
         </button>
+        <button
+          type="button"
+          title="Budget (Ctrl+6)"
+          aria-label="Open budget workspace"
+          style={{
+            ...sidebarStyles.navButton,
+            ...(workspaceScreen === 'budget' ? sidebarStyles.navButtonActive : undefined)
+          }}
+          onClick={() => setWorkspaceScreen('budget')}
+        >
+          <PiggyBank size={18} />
+        </button>
       </div>
 
       <div style={{ ...sidebarStyles.cluster, marginTop: 'auto' }}>
         <button
           type="button"
-          title="Audit Log (Ctrl+6)"
+          title="Audit Log (Ctrl+7)"
           aria-label="Open audit workspace"
           style={{
             ...sidebarStyles.navButton,
@@ -179,7 +193,7 @@ export const App = () => {
         </button>
         <button
           type="button"
-          title="Settings (Ctrl+7)"
+          title="Settings (Ctrl+8)"
           aria-label="Open settings"
           style={{
             ...sidebarStyles.navButton,
@@ -191,7 +205,7 @@ export const App = () => {
         </button>
         <button
           type="button"
-          title="Lock (Ctrl+8)"
+          title="Lock (Ctrl+9)"
           aria-label="Lock workspace from sidebar"
           style={sidebarStyles.navButton}
           onClick={() =>
@@ -265,6 +279,8 @@ export const App = () => {
             ? 'Search, filter, and correct imported records from one local ledger'
             : workspaceScreen === 'categories-rules'
               ? 'Manage protected categories, user taxonomy, and reusable rule automation'
+              : workspaceScreen === 'budget'
+              ? 'Set monthly spend targets and track budget health'
               : workspaceScreen === 'audit'
                 ? 'Chronological event ledger for security, edits, and review activity'
                 : workspaceScreen === 'settings'
@@ -319,6 +335,8 @@ export const App = () => {
           initialRuleDraft={ruleSuggestionDraft}
           onRuleDraftHandled={() => setRuleSuggestionDraft(undefined)}
         />
+      ) : workspaceScreen === 'budget' ? (
+        <BudgetScreen />
       ) : workspaceScreen === 'audit' ? (
         <AuditScreen />
       ) : workspaceScreen === 'settings' ? (
@@ -340,6 +358,7 @@ export const App = () => {
             setTransactionsNavigationVersion((current) => current + 1)
             setWorkspaceScreen('transactions')
           }}
+          onNavigateToBudget={() => setWorkspaceScreen('budget')}
         />
       )}
     </AppShell>
