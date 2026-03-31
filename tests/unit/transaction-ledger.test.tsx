@@ -183,7 +183,16 @@ const createWalnutApi = () => {
     deleteFilterPreset: vi.fn().mockResolvedValue([]),
     exportRules: vi.fn().mockResolvedValue({ success: false, reason: 'no-rules' }),
     importRulesPrepare: vi.fn().mockResolvedValue(null),
-    importRulesCommit: vi.fn().mockResolvedValue([])
+    importRulesCommit: vi.fn().mockResolvedValue([]),
+    listBudgets: vi.fn().mockResolvedValue([]),
+    setBudget: vi.fn().mockResolvedValue([]),
+    setAllMonthsBudget: vi.fn().mockResolvedValue([]),
+    clearBudget: vi.fn().mockResolvedValue([]),
+    toggleRollover: vi.fn().mockResolvedValue([]),
+    getBudgetHealthSummary: vi.fn().mockResolvedValue({ year: 2026, month: 3, totalBudgetedMinor: 0, totalSpentMinor: 0, overBudgetCount: 0, overBudgetCategories: [] }),
+    getDashboardPreferences: vi.fn().mockResolvedValue({ range: { preset: 'last-6-months' }, compareEnabled: false }),
+    getDashboardSnapshot: vi.fn().mockResolvedValue({ query: { range: { preset: 'last-6-months' } }, summaryCards: [], operationalCards: [], spendTrend: [], categoryBreakdown: [], topMerchants: [], largestTransactions: [], recentTransactions: [], recurringItems: [] }),
+    getRecurringDetail: vi.fn().mockResolvedValue(null)
   } satisfies Partial<WalnutApi>
 
   return api as WalnutApi & {
