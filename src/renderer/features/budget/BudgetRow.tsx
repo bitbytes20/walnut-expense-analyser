@@ -16,7 +16,7 @@ const isDarkTheme = () =>
 
 const getLeftColor = (left: number, effective: number) => {
   const dark = isDarkTheme()
-  const remaining = left / effective
+  const remaining = effective > 0 ? left / effective : 0
   if (left <= 0) {
     return dark ? '#EF4444' : '#B42318'
   }
@@ -28,7 +28,7 @@ const getLeftColor = (left: number, effective: number) => {
 
 const getLeftTitle = (left: number, effective: number, formatAmount: (n: number) => string): string => {
   if (left <= 0) return `Over budget by ${formatAmount(Math.abs(left))}`
-  const remaining = left / effective
+  const remaining = effective > 0 ? left / effective : 1
   if (remaining <= 0.1) return 'Near limit'
   return 'Under budget'
 }
@@ -217,26 +217,22 @@ export const BudgetRowComponent = ({
       ? `Set budget for ${row.categoryName}`
       : `Edit budget for ${row.categoryName}: ${formatAmount(row.amountMinor)}`
 
+  const cellStyle = {
+    padding: 'var(--space-sm) var(--space-md)',
+    borderBottom: '1px solid var(--color-border)',
+    verticalAlign: 'middle' as const,
+  }
+
   return (
-    <div
-      role="row"
-      style={{
-        display: 'table-row',
-        minHeight: '44px',
-        borderBottom: '1px solid var(--color-border)',
-        position: 'relative',
-      }}
-    >
+    <tr role="row" style={{ minHeight: '44px' }}>
       {/* Category cell */}
-      <div
+      <td
         role="rowheader"
         style={{
-          display: 'table-cell',
-          padding: 'var(--space-sm) var(--space-md)',
+          ...cellStyle,
           fontSize: 'var(--font-body-size)',
           fontWeight: 400,
           color: 'var(--color-ink)',
-          verticalAlign: 'middle',
         }}
       >
         <span>{row.categoryName}</span>
@@ -252,14 +248,12 @@ export const BudgetRowComponent = ({
             &#x21AA;
           </span>
         )}
-      </div>
+      </td>
 
       {/* Budget cell */}
-      <div
+      <td
         style={{
-          display: 'table-cell',
-          padding: 'var(--space-sm) var(--space-md)',
-          verticalAlign: 'middle',
+          ...cellStyle,
           position: 'relative',
         }}
       >
@@ -478,135 +472,98 @@ export const BudgetRowComponent = ({
             </button>
           </div>
         )}
-      </div>
+      </td>
 
       {/* Actual cell */}
-      <div
+      <td
         style={{
-          display: 'table-cell',
-          padding: 'var(--space-sm) var(--space-md)',
+          ...cellStyle,
           fontSize: 'var(--font-body-size)',
           fontWeight: 400,
           color: 'var(--color-ink)',
-          verticalAlign: 'middle',
         }}
       >
         {formatAmount(row.actualMinor)}
-      </div>
+      </td>
 
       {/* Left cell */}
-      <div
-        style={{
-          display: 'table-cell',
-          padding: 'var(--space-sm) var(--space-md)',
-          verticalAlign: 'middle',
-        }}
-      >
-        {left !== null && effectiveBudget !== null && effectiveBudget > 0 ? (
-          <span
-            style={{
-              fontSize: 'var(--font-body-size)',
-              fontWeight: 600,
-              color: getLeftColor(left, effectiveBudget),
-            }}
-            title={getLeftTitle(left, effectiveBudget, formatAmount)}
-          >
-            {left < 0 ? `\u2212${formatAmount(Math.abs(left))}` : formatAmount(left)}
-          </span>
-        ) : null}
-
-        {/* Overflow menu */}
-        {row.amountMinor !== null && (
-          <div style={{ position: 'relative', display: 'inline-block', marginLeft: 'var(--space-sm)' }}>
-            <button
-              ref={overflowTriggerRef}
-              onClick={() => setShowOverflowMenu((v) => !v)}
-              aria-label={`More options for ${row.categoryName}`}
-              aria-haspopup="true"
-              aria-expanded={showOverflowMenu}
+      <td style={cellStyle}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}>
+          {left !== null && effectiveBudget !== null && effectiveBudget > 0 ? (
+            <span
               style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--color-muted)',
-                cursor: 'pointer',
-                minWidth: '32px',
-                minHeight: '32px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: 'var(--radius-md)',
-                padding: 0,
+                fontSize: 'var(--font-body-size)',
+                fontWeight: 600,
+                color: getLeftColor(left, effectiveBudget),
               }}
-              onMouseEnter={(e) => {
-                ;(e.currentTarget as HTMLButtonElement).style.color = 'var(--color-ink)'
-              }}
-              onMouseLeave={(e) => {
-                ;(e.currentTarget as HTMLButtonElement).style.color = 'var(--color-muted)'
-              }}
+              title={getLeftTitle(left, effectiveBudget, formatAmount)}
             >
-              <MoreHorizontal size={16} />
-            </button>
+              {left < 0 ? `\u2212${formatAmount(Math.abs(left))}` : formatAmount(left)}
+            </span>
+          ) : null}
 
-            {showOverflowMenu && (
-              <div
-                ref={overflowMenuRef}
-                role="menu"
+          {/* Overflow menu */}
+          {row.amountMinor !== null && (
+            <div style={{ position: 'relative', marginLeft: 'auto' }}>
+              <button
+                ref={overflowTriggerRef}
+                onClick={() => setShowOverflowMenu((v) => !v)}
+                aria-label={`More options for ${row.categoryName}`}
+                aria-haspopup="true"
+                aria-expanded={showOverflowMenu}
                 style={{
-                  position: 'absolute',
-                  top: '100%',
-                  right: 0,
-                  zIndex: 101,
-                  background: 'var(--color-surface)',
+                  background: 'none',
+                  border: 'none',
+                  color: 'var(--color-muted)',
+                  cursor: 'pointer',
+                  minWidth: '32px',
+                  minHeight: '32px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                   borderRadius: 'var(--radius-md)',
-                  boxShadow: 'var(--shadow-panel)',
-                  padding: 'var(--space-sm)',
-                  minWidth: '180px',
+                  padding: 0,
                 }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') {
-                    setShowOverflowMenu(false)
-                    overflowTriggerRef.current?.focus()
-                  }
+                onMouseEnter={(e) => {
+                  ;(e.currentTarget as HTMLButtonElement).style.color = 'var(--color-ink)'
+                }}
+                onMouseLeave={(e) => {
+                  ;(e.currentTarget as HTMLButtonElement).style.color = 'var(--color-muted)'
                 }}
               >
-                {/* Rollover toggle */}
-                <button
-                  role="menuitem"
-                  onClick={() => void toggleRollover()}
+                <MoreHorizontal size={16} />
+              </button>
+
+              {showOverflowMenu && (
+                <div
+                  ref={overflowMenuRef}
+                  role="menu"
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 'var(--space-xs)',
-                    width: '100%',
-                    textAlign: 'left',
-                    fontSize: 'var(--font-label-size)',
-                    fontWeight: 400,
-                    color: 'var(--color-ink)',
-                    background: 'none',
-                    border: 'none',
-                    minHeight: '32px',
-                    padding: '4px 12px',
-                    cursor: 'pointer',
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    zIndex: 101,
+                    background: 'var(--color-surface)',
                     borderRadius: 'var(--radius-md)',
+                    boxShadow: 'var(--shadow-panel)',
+                    padding: 'var(--space-sm)',
+                    minWidth: '180px',
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      setShowOverflowMenu(false)
+                      overflowTriggerRef.current?.focus()
+                    }
                   }}
                 >
-                  {row.rolloverEnabled ? (
-                    <>
-                      <span style={{ fontSize: '12px', color: 'var(--color-muted)' }}>&#x21AA;</span>
-                      <span>Rollover: ON</span>
-                    </>
-                  ) : (
-                    <span>Rollover: OFF</span>
-                  )}
-                </button>
-
-                {/* Set all months */}
-                {row.amountMinor !== null && (
+                  {/* Rollover toggle */}
                   <button
                     role="menuitem"
-                    onClick={() => void setAllMonthsFromMenu()}
+                    onClick={() => void toggleRollover()}
                     style={{
-                      display: 'block',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 'var(--space-xs)',
                       width: '100%',
                       textAlign: 'left',
                       fontSize: 'var(--font-label-size)',
@@ -620,42 +577,73 @@ export const BudgetRowComponent = ({
                       borderRadius: 'var(--radius-md)',
                     }}
                   >
-                    Set all months
+                    {row.rolloverEnabled ? (
+                      <>
+                        <span style={{ fontSize: '12px', color: 'var(--color-muted)' }}>&#x21AA;</span>
+                        <span>Rollover: ON</span>
+                      </>
+                    ) : (
+                      <span>Rollover: OFF</span>
+                    )}
                   </button>
-                )}
 
-                {/* Clear budget */}
-                <button
-                  role="menuitem"
-                  onClick={openClearFromMenu}
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    textAlign: 'left',
-                    fontSize: 'var(--font-label-size)',
-                    fontWeight: 400,
-                    color: 'var(--color-muted)',
-                    background: 'none',
-                    border: 'none',
-                    minHeight: '32px',
-                    padding: '4px 12px',
-                    cursor: 'pointer',
-                    borderRadius: 'var(--radius-md)',
-                  }}
-                  onMouseEnter={(e) => {
-                    ;(e.currentTarget as HTMLButtonElement).style.color =
-                      'var(--color-destructive)'
-                  }}
-                  onMouseLeave={(e) => {
-                    ;(e.currentTarget as HTMLButtonElement).style.color = 'var(--color-muted)'
-                  }}
-                >
-                  Clear budget
-                </button>
-              </div>
-            )}
-          </div>
-        )}
+                  {/* Set all months */}
+                  {row.amountMinor !== null && (
+                    <button
+                      role="menuitem"
+                      onClick={() => void setAllMonthsFromMenu()}
+                      style={{
+                        display: 'block',
+                        width: '100%',
+                        textAlign: 'left',
+                        fontSize: 'var(--font-label-size)',
+                        fontWeight: 400,
+                        color: 'var(--color-ink)',
+                        background: 'none',
+                        border: 'none',
+                        minHeight: '32px',
+                        padding: '4px 12px',
+                        cursor: 'pointer',
+                        borderRadius: 'var(--radius-md)',
+                      }}
+                    >
+                      Set all months
+                    </button>
+                  )}
+
+                  {/* Clear budget */}
+                  <button
+                    role="menuitem"
+                    onClick={openClearFromMenu}
+                    style={{
+                      display: 'block',
+                      width: '100%',
+                      textAlign: 'left',
+                      fontSize: 'var(--font-label-size)',
+                      fontWeight: 400,
+                      color: 'var(--color-muted)',
+                      background: 'none',
+                      border: 'none',
+                      minHeight: '32px',
+                      padding: '4px 12px',
+                      cursor: 'pointer',
+                      borderRadius: 'var(--radius-md)',
+                    }}
+                    onMouseEnter={(e) => {
+                      ;(e.currentTarget as HTMLButtonElement).style.color =
+                        'var(--color-destructive)'
+                    }}
+                    onMouseLeave={(e) => {
+                      ;(e.currentTarget as HTMLButtonElement).style.color = 'var(--color-muted)'
+                    }}
+                  >
+                    Clear budget
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Set all months success message */}
         {setAllSuccess && (
@@ -670,7 +658,7 @@ export const BudgetRowComponent = ({
             Set across all months.
           </div>
         )}
-      </div>
-    </div>
+      </td>
+    </tr>
   )
 }

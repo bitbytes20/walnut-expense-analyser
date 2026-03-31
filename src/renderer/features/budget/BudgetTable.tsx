@@ -30,99 +30,75 @@ export const BudgetTable = ({
   )
 
   return (
-    <div
+    <table
       role="table"
       style={{
         width: '100%',
-        borderCollapse: 'collapse' as const,
-        display: 'table',
+        borderCollapse: 'collapse',
+        tableLayout: 'fixed',
       }}
     >
-      {/* Header */}
-      <div
-        role="rowgroup"
-        style={{ display: 'table-header-group' }}
-      >
-        <div
-          role="row"
-          style={{
-            display: 'table-row',
-            borderBottom: '1px solid var(--color-border)',
-          }}
-        >
-          <div
-            role="columnheader"
-            aria-label="Category"
+      <thead>
+        <tr role="row">
+          <th
+            scope="col"
             style={{
-              display: 'table-cell',
               padding: 'var(--space-xs) var(--space-md)',
               fontSize: 'var(--font-label-size)',
               fontWeight: 400,
               color: 'var(--color-muted)',
               borderBottom: '1px solid var(--color-border)',
+              textAlign: 'left',
               width: '40%',
             }}
           >
-            <th scope="col" style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit' }}>
-              Category
-            </th>
-          </div>
-          <div
-            role="columnheader"
-            aria-label="Budget"
+            Category
+          </th>
+          <th
+            scope="col"
             style={{
-              display: 'table-cell',
               padding: 'var(--space-xs) var(--space-md)',
               fontSize: 'var(--font-label-size)',
               fontWeight: 400,
               color: 'var(--color-muted)',
               borderBottom: '1px solid var(--color-border)',
+              textAlign: 'left',
               width: '20%',
             }}
           >
-            <th scope="col" style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit' }}>
-              Budget
-            </th>
-          </div>
-          <div
-            role="columnheader"
-            aria-label="Actual"
+            Budget
+          </th>
+          <th
+            scope="col"
             style={{
-              display: 'table-cell',
               padding: 'var(--space-xs) var(--space-md)',
               fontSize: 'var(--font-label-size)',
               fontWeight: 400,
               color: 'var(--color-muted)',
               borderBottom: '1px solid var(--color-border)',
+              textAlign: 'left',
               width: '20%',
             }}
           >
-            <th scope="col" style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit' }}>
-              Actual
-            </th>
-          </div>
-          <div
-            role="columnheader"
-            aria-label="Left"
+            Actual
+          </th>
+          <th
+            scope="col"
             style={{
-              display: 'table-cell',
               padding: 'var(--space-xs) var(--space-md)',
               fontSize: 'var(--font-label-size)',
               fontWeight: 400,
               color: 'var(--color-muted)',
               borderBottom: '1px solid var(--color-border)',
+              textAlign: 'left',
               width: '20%',
             }}
           >
-            <th scope="col" style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: 'inherit' }}>
-              Left
-            </th>
-          </div>
-        </div>
-      </div>
-
-      {/* Body */}
-      <div role="rowgroup" style={{ display: 'table-row-group' }}>
+            Left
+          </th>
+        </tr>
+      </thead>
+      <tbody>
         {sortedRows.map((row) => (
           <BudgetRowComponent
             key={row.categoryId}
@@ -134,7 +110,7 @@ export const BudgetTable = ({
             formatAmount={formatAmount}
           />
         ))}
-      </div>
-    </div>
+      </tbody>
+    </table>
   )
 }
